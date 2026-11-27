@@ -154,8 +154,17 @@ const findOrdersByCustomerId = async (customerId, include = DEFAULT_ORDER_INCLUD
 };
 
 const findOrdersByDesignerId = async (designerId, include = DEFAULT_ORDER_INCLUDE, orderBy = { createdAt: 'desc' }, tx = prisma) => {
+    const parsedId = parseInt(designerId, 10);
     return await tx.jerseyOrder.findMany({
-        where: { designerId: parseInt(designerId, 10) },
+        where: {
+            OR: [
+                { designerId: parsedId },
+                {
+                    designerId: null,
+                    status: { in: ['DESAIN', 'LAYOUT', 'PRINT', 'FINISHING', 'SELESAI'] }
+                }
+            ]
+        },
         include: include || DEFAULT_ORDER_INCLUDE,
         orderBy
     });

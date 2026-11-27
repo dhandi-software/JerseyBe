@@ -198,7 +198,7 @@ const getAllOrders = async ({ search, searchScope, status, storageLocationId } =
  * Handle order status transitions, automated Q-XXX queue number assignment,
  * and automated fabric inventory decrement upon approval into DESAIN status.
  */
-const updateOrderStatus = async (id, { status, designerId, isWorking, paymentType, paidAmount, remainingAmount }) => {
+const updateOrderStatus = async (id, { status, designerId, isWorking, paymentType, paidAmount, remainingAmount }, callerUser = null) => {
     const orderIdInt = parseInt(id, 10);
     const currentOrder = await orderRepository.findOrderById(orderIdInt, { details: true });
     if (!currentOrder) {
@@ -212,6 +212,17 @@ const updateOrderStatus = async (id, { status, designerId, isWorking, paymentTyp
     if (status !== undefined) dataUpdate.status = status;
     if (designerId !== undefined) dataUpdate.designerId = designerId;
     if (isWorking !== undefined) dataUpdate.isWorking = isWorking;
+
+    // Auto-claim unassigned design queue order when a designer starts working on it.
+    if (
+        isWorking === true &&
+        !currentOrder.designerId &&
+        designerId === undefined &&
+        callerUser?.id &&
+        (callerUser.role || '').toLowerCase() === 'desain'
+    ) {
+        dataUpdate.designerId = callerUser.id;
+    }
 
     if (paymentType !== undefined) {
         dataUpdate.paymentType = paymentType === 'FULL' ? 'FULL' : 'DP';

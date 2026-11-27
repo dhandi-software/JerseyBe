@@ -13,7 +13,8 @@ const uploadMockup = async (id, file) => {
     const mockupUrl = `/uploads/${file.filename}`;
     return await orderRepository.updateOrder(id, {
         mockupUrl,
-        designStatus: 'SENT'
+        designStatus: 'APPROVED',
+        designFeedback: null
     });
 };
 

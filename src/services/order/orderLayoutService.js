@@ -13,7 +13,8 @@ const uploadLayout = async (id, file) => {
     const layoutUrl = `/uploads/${file.filename}`;
     return await orderRepository.updateOrder(id, {
         layoutUrl,
-        layoutStatus: 'SENT'
+        layoutStatus: 'APPROVED',
+        layoutFeedback: null
     });
 };
 

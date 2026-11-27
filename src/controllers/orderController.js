@@ -43,7 +43,7 @@ const getAllOrders = async (req, res) => {
 const updateOrderStatus = async (req, res) => {
     try {
         const { id } = req.params;
-        const result = await orderService.updateOrderStatus(id, req.body);
+        const result = await orderService.updateOrderStatus(id, req.body, req.user);
         res.json(result);
     } catch (error) {
         handleControllerError(res, 'Failed to update order status:', error, 'Failed to update order status');
